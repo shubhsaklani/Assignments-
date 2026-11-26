@@ -1,0 +1,75 @@
+#include <stdio.h>
+#include <time.h>
+
+int isLeapYear(int year) {
+    return (year % 400 == 0) || ((year % 4 == 0) && (year % 100 != 0));
+}
+
+/* Returns day of week for Jan 1 of 'year': 0 = Sun, 1 = Mon, ..., 6 = Sat */
+int getFirstDayOfYear(int year) {
+    struct tm date = {0};
+    date.tm_year = year - 1900;
+    date.tm_mon = 0;      /* January */
+    date.tm_mday = 1;     /* 1st of the month */
+    date.tm_hour = 12;    /* Midday avoids DST boundary edge cases */
+
+    if (mktime(&date) != -1) {
+        return date.tm_wday;
+    }
+
+    /* Fallback formula if mktime is out of range */
+    int y = year - 1;
+    return (y + y / 4 - y / 100 + y / 400 + 1) % 7;
+}
+
+int main(void) {
+    int year;
+    const char *months[12] = {
+        "January", "February", "March", "April",
+        "May", "June", "July", "August",
+        "September", "October", "November", "December"
+    };
+    int daysInMonth[12] = {
+        31, 28, 31, 30, 31, 30,
+        31, 31, 30, 31, 30, 31
+    };
+
+    printf("Enter the year: ");
+    if (scanf("%d", &year) != 1) {
+        fprintf(stderr, "Invalid input.\n");
+        return 1;
+    }
+
+    if (isLeapYear(year)) {
+        daysInMonth[1] = 29;
+    }
+
+    int startDay = getFirstDayOfYear(year); /* 0 = Sun .. 6 = Sat */
+
+    printf("\n==================== CALENDAR - %d ====================\n", year);
+
+    for (int m = 0; m < 12; m++) {
+        printf("\n------------ %s %d ------------\n", months[m], year);
+        printf("Sun  Mon  Tue  Wed  Thu  Fri  Sat\n");
+
+        /* Leading spaces before day 1 */
+        for (int d = 0; d < startDay; d++) {
+            printf("     ");
+        }
+
+        for (int day = 1; day <= daysInMonth[m]; day++) {
+            printf("%3d  ", day);
+            startDay++;
+            if (startDay == 7) {
+                startDay = 0;
+                printf("\n");
+            }
+        }
+
+        if (startDay != 0) {
+            printf("\n");
+        }
+    }
+
+    return 0;
+}
