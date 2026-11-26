@@ -1,1 +1,45 @@
+#include <stdio.h>
 
+/* Function declarations (prototypes) */
+unsigned long long factorial_iterative(int n);
+unsigned long long factorial_recursive(int n);
+
+int main(void) {
+    int num;
+
+    printf("Enter a non-negative integer: ");
+    if (scanf("%d", &num) != 1) {
+        printf("Invalid input.\n");
+        return 1;
+    }
+
+    if (num < 0) {
+        printf("Factorial is not defined for negative numbers.\n");
+        return 0;
+    }
+
+    unsigned long long iter_result = factorial_iterative(num);
+    unsigned long long rec_result = factorial_recursive(num);
+
+    printf("Factorial of number (without recursion) = %llu\n", iter_result);
+    printf("Factorial of number (with recursion)    = %llu\n", rec_result);
+
+    return 0;
+}
+
+/* Computes factorial iteratively using a loop */
+unsigned long long factorial_iterative(int n) {
+    unsigned long long result = 1;
+    for (int i = 1; i <= n; i++) {
+        result *= (unsigned long long)i;
+    }
+    return result;
+}
+
+/* Computes factorial recursively */
+unsigned long long factorial_recursive(int n) {
+    if (n == 0 || n == 1) {
+        return 1; // Base case
+    }
+    return (unsigned long long)n * factorial_recursive(n - 1); // Recursive call
+}
